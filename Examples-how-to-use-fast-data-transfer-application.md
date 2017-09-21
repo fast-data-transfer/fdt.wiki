@@ -2,7 +2,7 @@
 
    * **Client/Server mode**
 
-      First, the FDT server needs to be started on the remote system. ( The default settings will be used, which implies the default port, 54321, on both the client and the server ). -S is used to disable the standalone mode, which means that the server will stop after the session will finish
+      First, the FDT server needs to be started on the remote system. ( The default settings will be used, which implies the default ports,control 54321 and transfer 43210 on both the client and the server ). -S is used to disable the standalone mode, which means that the server will stop after the session will finish
 
          [remote computer]$ java -jar fdt.jar -S
 
@@ -35,7 +35,7 @@
 
       OR
 
-         [remote computer]$ java -jar fdt.jar -f allowedIP1:allowedIP2 -limit 4096K
+         [remote computer]$ java -jar fdt.jar -f allowedIP1:allowedIP2  -limit 4096K
 
       The command for the local client will be.
 
@@ -82,3 +82,35 @@
       OR
 
          [local computer]$ java -cp fdt.jar lia.util.net.common.DDCopy if=/dev/zero of=/home/user/1GBTestFile bs=1M bn=10 count=100 flags=NOSYNC
+         
+6.  Network test mode. The source and destination (-d) options can be omitted. If present, will be ignored! FDT will act only as a network benchmark tool. If the server is started with this flag *ALL* network transfers will be considered benchmark transfers!
+
+      First, the FDT server needs to be started on the remote system. ( The default settings will be used, which implies the default ports,control 54321 and transfer 43210, on both the client and the server ).
+
+         [remote computer]$ java -jar fdt.jar
+
+      Then, the client will be started on the local system specifying the network testing mode argument, the remote address (or hostname) where the server was started.
+
+         [local computer]$ java -jar fdt.jar -c <remote_address> -nettest
+         
+7.  To copy all files from i.e. /tmp/fdt directory contents to destination directory /home/user/destination. First, the FDT server needs to be started on the remote system. ( The default settings will be used, which implies the default ports,control 54321 and transfer 43210 on both the client and the server ).
+
+         [remote computer]$ java -jar fdt.jar
+
+      Then, the client will be started on the local system specifying the network testing mode argument, the remote address (or hostname) where the server was started.
+
+         [local computer]$ java -jar fdt.jar -c <remote_address> -pull -r -d /home/user/destination /tmp/fdt/
+         
+8.  To copy files from remote machine to other remote machine using coordinator mode first you need to launch FDT on source and destination servers. First, the FDT server needs to be started on the remote system. ( The default settings will be used, which implies the default ports,control 54321 and transfer 43210 on both the client and the server ).
+
+         [remote source computer]$ java -jar fdt.jar -agent
+
+         [remote destination computer]$ java -jar fdt.jar -agent
+
+      Then, the coordinator will be started on the local system specifying destination ip, port, directory and source ip with the file list on coordinator machine.
+
+         [local computer]$ java -jar fdt.jar -c <source-host> -p <source-port> -dIP <destination-ip> -dp <destination-port> -sIP <source-ip> -d /home/user/destination -fl /file/list/on/coordinator/files10.txt -coord
+         
+      After executing this command coordinator will send job message to source agent, source agent then will ask for destination agent for transfer port (open socked for transfers) and then source agent will begin copying
+      
+	**[NOTE]** FDT will fail if we will start to transfer file which size has changed after generating file transfer jobs in FDT
